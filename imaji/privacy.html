@@ -13,7 +13,7 @@
 <div class="legal-hero"><div class="wrap">
   <div class="eyebrow">Imaji</div>
   <h1>Privacy Policy</h1>
-  <p class="meta">Last updated 26 October 2026 &middot; Kanda Apps</p>
+  <p class="meta">Last updated 13 December 2026 &middot; Kanda Apps</p>
 </div></div>
 
 <div class="wrap"><div class="legal">
@@ -103,7 +103,7 @@ out.</p>
 
 <h2 id="ai-features"><span class="n">05</span>AI features and third-party processing</h2>
 <p>This is the part most people want to understand, so we are specific about it.
-<strong>Five kinds of feature</strong> send an image off your device:</p>
+<strong>Six kinds of feature</strong> send an image or a prompt off your device:</p>
 <table>
 <tr><th>Feature</th><th>What it does</th></tr>
 <tr><td><strong>Remove Background</strong></td><td>Separates the subject from the background</td></tr>
@@ -111,7 +111,16 @@ out.</p>
 <tr><td><strong>Upscale</strong></td><td>Increases resolution</td></tr>
 <tr><td><strong>AI Styles</strong></td><td>Re-renders your photo in a chosen style or scene — changing background, clothing, lighting, era or artistic medium, while preserving the subject's facial features</td></tr>
 <tr><td><strong>AI Video</strong></td><td>Generates a short video clip (about five seconds) from your still photo</td></tr>
+<tr><td><strong>Create</strong></td><td>Makes a photo or a short clip from words you write — either from your photo or from nothing. Your prompt is sent with it.</td></tr>
 </table>
+<p><strong>Prompts you write in Create.</strong> Before anything is made, the text you
+write is checked against our content rules by an automated reviewer: Anthropic's Claude
+models, run through Anthropic's API. Anthropic processes the prompt only to return a
+verdict and does not use it to train its models. If the prompt is allowed, it is sent to
+fal.ai with your photo (if any) to make the result. We store the prompt alongside the
+result's record, so a report about that result can be reviewed against what was asked;
+if a prompt is refused, we store it with the reason, to apply the limit on repeated
+refusals and to investigate misuse.</p>
 <ol>
 <li><strong>Nothing is sent until you choose one of those features.</strong> Ordinary
 editing — cropping, filters, exposure, colour — happens entirely on your device.</li>
@@ -205,6 +214,7 @@ appears, or at <a href="mailto:support@kandaapps.com">support@kandaapps.com</a>.
 <tr><td>AI usage and credit records</td><td>While your account exists, plus up to 7 years where needed for tax and accounting records.</td></tr>
 <tr><td>Moderation refusals</td><td>The fact of a refusal, for up to 12 months. Never the image.</td></tr>
 <tr><td>Account information</td><td>Until you delete your account, then removed within 30 days.</td></tr>
+<tr><td>Create prompts</td><td>With the result's record, and refused prompts with the reason, until you delete your account, when they are deleted with it.</td></tr>
 <tr><td>Feedback and reports</td><td>Until you delete your account, when they are deleted with it. Copies already emailed to us are kept only as long as needed to deal with them.</td></tr>
 <tr><td>Diagnostics</td><td>Retained by our diagnostics provider under their standard retention period, typically 90 days.</td></tr>
 </table>
@@ -216,6 +226,7 @@ Economic Area, which means your data may be transferred internationally:</p>
 <tr><th>Provider</th><th>Role</th><th>Location</th><th>Safeguard</th></tr>
 <tr><td><strong>Supabase</strong></td><td>Database, authentication, processing service</td><td>EU (Ireland region)</td><td>Within the EEA</td></tr>
 <tr><td><strong>fal.ai</strong></td><td>AI model processing</td><td>United States</td><td>Standard Contractual Clauses</td></tr>
+<tr><td><strong>Anthropic</strong></td><td>Automated review of Create prompts</td><td>United States</td><td>Standard Contractual Clauses</td></tr>
 <tr><td><strong>RevenueCat</strong></td><td>Subscription status</td><td>United States</td><td>Standard Contractual Clauses</td></tr>
 <tr><td><strong>Resend</strong></td><td>Delivering feedback and report emails to us</td><td>United States (sending from the EU)</td><td>Standard Contractual Clauses</td></tr>
 <tr><td><strong>Apple / Google</strong></td><td>Payment and app distribution</td><td>Global</td><td>Their own frameworks; we never receive payment details</td></tr>
