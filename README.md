@@ -5,17 +5,19 @@ pages, and the Privacy and Terms pages the App Store requires for each app.
 
 ```
 /                  Kanda Apps
-/imaji/            Imaji
-/imaji/privacy.html
-/imaji/terms.html
+/imaji/            Imaji: index, support, privacy, terms
+/orka/             Orka: index, support, privacy, terms
 ```
+
+Each app folder has its `icon.jpg`, a copy of the app's 1024 icon at 440px.
+Colours in `assets/style.css` match the apps' own (aubergine, lilac, gold).
 
 Static HTML, no build step. Served by GitHub Pages from the `main` branch.
 
 ## Adding an app
 
-Copy `imaji/` to a new folder, edit the three pages, and add a card to the
-company home page.
+Copy `orka/` to a new folder, edit the four pages, and add a section and the
+footer links to the company home page.
 
 ## Editing Imaji's privacy policy
 
@@ -24,3 +26,10 @@ generated from `docs/legal/privacy-policy.md` in the app repo; that draft has be
 superseded since the September 2026 rewrite and is not kept in sync.) Every
 statement in it is a commitment about how the app behaves, so change the page in
 the same breath as any app change that touches data.
+
+## Editing Orka's privacy policy
+
+Edit `orka/privacy.html` directly; the app repo's `docs/privacy-policy.md` is
+an August 2026 draft and is out of date. The same rule applies: it describes
+what the app does with health data, so change it with any change to sync,
+backup, Apple Health, location or the AI coach.
