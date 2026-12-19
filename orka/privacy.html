@@ -13,7 +13,7 @@
 <div class="legal-hero"><div class="wrap">
   <div class="eyebrow">Orka</div>
   <h1>Privacy Policy</h1>
-  <p class="meta">Last updated 18 December 2026 &middot; Kanda Apps</p>
+  <p class="meta">Last updated 19 December 2026 &middot; Kanda Apps</p>
 </div></div>
 
 <div class="wrap"><div class="legal">
@@ -54,10 +54,10 @@ app.</p>
 <table>
 <tr><th>What</th><th>Why</th><th>Where it goes</th></tr>
 <tr><td>Workouts, sets, weights, reps and effort</td><td>Orka is a training log</td><td>Your phone, and our server</td></tr>
-<tr><td>Runs, walks, rides and swims: date, distance, duration, pace and splits</td><td>The same</td><td>Your phone, and our server</td></tr>
+<tr><td>Runs, walks, rides, swims and sports: date, type (and the name you give an "other sport"), distance, duration, pace and splits</td><td>The same</td><td>Your phone, and our server</td></tr>
 <tr><td>Your location while you record a run, walk or ride</td><td>To measure distance, pace and splits, and draw the live map</td><td><strong>Your phone only, while recording.</strong> The route is not stored, here or anywhere else</td></tr>
 <tr><td>Your training profile: up to three goals, experience, where you train, equipment, training days, session length, units, step goal</td><td>To build and adjust your programme</td><td>Your phone, and our server</td></tr>
-<tr><td>Bodyweight and height, including the check-ins you add during a coach plan</td><td>So bodyweight exercises count properly, and to show your before and after when a plan ends</td><td>Your phone, and our server</td></tr>
+<tr><td>Bodyweight and height, including the check-ins you add during a coach plan</td><td>So bodyweight exercises count properly, to suggest daily calories with a new coach plan, and to show your before and after when a plan ends</td><td>Your phone, and our server</td></tr>
 <tr><td>Injuries you enter</td><td>So your programme avoids loading them</td><td>Your phone, and our server as part of your profile. Never sent to the AI coach (see §09)</td></tr>
 <tr><td>Health-check (PAR-Q) answers</td><td>To decide whether to suggest you see a doctor before training</td><td><strong>Your phone only</strong></td></tr>
 <tr><td>Programmes, plans and your training calendar</td><td>So your plan survives a new phone</td><td>Your phone, and our server</td></tr>
@@ -106,8 +106,10 @@ bodyweight, as in §03.</li>
 <li><strong>Resting heart rate and sleep:</strong> read while the app is open so a bad
 night can lighten a session, then discarded. <strong>Never stored and never sent
 anywhere.</strong></li>
-<li><strong>Workouts from your watch:</strong> runs recorded on a watch are brought in
-so you don't log them twice. They are stored like any other run.</li>
+<li><strong>Workouts from your watch and other apps:</strong> runs, walks, rides, swims
+and sports recorded on a watch or in another app that shares with Apple Health (such as
+Garmin Connect, Fitbit or MapMyRun) are brought in so you don't log them twice: the
+type, date, duration and distance. They are stored like any other activity.</li>
 <li><strong>Writing:</strong> workouts you finish in Orka are written back to Apple
 Health, so your activity rings include them.</li>
 </ul>
@@ -130,18 +132,24 @@ policy</a> covers those requests.</p>
 <h2 id="ai"><span class="n">09</span>What the AI coach receives</h2>
 <p>With Orka Pro, writing or adjusting a programme sends a request to our server, which
 asks an AI model (Anthropic's Claude) to draft it.</p>
-<p><strong>It sends:</strong> the number of weeks, training days a week, your experience
+<p><strong>It sends:</strong> the number of weeks (or that the plan is continuous), training days a week, your experience
 level, goals (up to three, in order), where you train (home, gym, HYROX gym or
 outdoors), session length, equipment, whether you run, and, if you do, your current
 weekly distance, easy pace, race distance and the number of weeks until your race;
-how many yoga flows you'd like; and a list of exercise IDs to leave out.</p>
+how many yoga flows you'd like; and a list of exercise IDs to leave out. When you ask
+for a new programme, it also sends your bodyweight rounded to the nearest kilogram, if
+you have entered it, so the coach can suggest a daily calorie range and protein, carbs
+and fat. Your bodyweight isn't sent with the weekly review.</p>
 <p><strong>Each week of an Orka Coach Plan</strong>, so the coach can set the next one, it
 also sends a summary of the week: how many sessions were planned and how many you did,
-the distance you ran against the distance planned, a short note if your training load
+that week and since the plan began, how many you skipped, how hard you rated each
+workout (1 to 10), which planned sessions you skipped, the other activities you did
+that week (the type or the name you gave it, the day, how long, the distance and how
+hard you rated it), the distance you ran against the distance planned, a short note if your training load
 has been high, how many days you were away if you paused, and the app's own draft of
 your next week.</p>
-<p><strong>It doesn't send:</strong> your name, email, account ID, bodyweight, height, heart rate,
-sleep, health-check answers, your workout log (individual sessions, sets and weights),
+<p><strong>It doesn't send:</strong> your name, email, account ID, height, heart rate,
+sleep, health-check answers, the sets and weights in your workout log,
 location or the words you entered about an injury.</p>
 <p><strong>About the excluded exercises.</strong> If you record an injury, the app works
 out which exercises load that area and sends only their IDs. A list of excluded
