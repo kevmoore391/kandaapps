@@ -13,7 +13,7 @@
 <div class="legal-hero"><div class="wrap">
   <div class="eyebrow">Orka</div>
   <h1>Privacy Policy</h1>
-  <p class="meta">Last updated 17 December 2026 &middot; Kanda Apps</p>
+  <p class="meta">Last updated 18 December 2026 &middot; Kanda Apps</p>
 </div></div>
 
 <div class="wrap"><div class="legal">
@@ -56,8 +56,8 @@ app.</p>
 <tr><td>Workouts, sets, weights, reps and effort</td><td>Orka is a training log</td><td>Your phone, and our server</td></tr>
 <tr><td>Runs, walks, rides and swims: date, distance, duration, pace and splits</td><td>The same</td><td>Your phone, and our server</td></tr>
 <tr><td>Your location while you record a run, walk or ride</td><td>To measure distance, pace and splits, and draw the live map</td><td><strong>Your phone only, while recording.</strong> The route is not stored, here or anywhere else</td></tr>
-<tr><td>Your training profile: goal, experience, equipment, training days, session length, units, step goal</td><td>To build and adjust your programme</td><td>Your phone, and our server</td></tr>
-<tr><td>Bodyweight</td><td>So bodyweight exercises count properly</td><td>Your phone, and our server</td></tr>
+<tr><td>Your training profile: up to three goals, experience, where you train, equipment, training days, session length, units, step goal</td><td>To build and adjust your programme</td><td>Your phone, and our server</td></tr>
+<tr><td>Bodyweight and height, including the check-ins you add during a coach plan</td><td>So bodyweight exercises count properly, and to show your before and after when a plan ends</td><td>Your phone, and our server</td></tr>
 <tr><td>Injuries you enter</td><td>So your programme avoids loading them</td><td>Your phone, and our server as part of your profile. Never sent to the AI coach (see §09)</td></tr>
 <tr><td>Health-check (PAR-Q) answers</td><td>To decide whether to suggest you see a doctor before training</td><td><strong>Your phone only</strong></td></tr>
 <tr><td>Programmes, plans and your training calendar</td><td>So your plan survives a new phone</td><td>Your phone, and our server</td></tr>
@@ -83,7 +83,7 @@ moved or copied. With an account you can sign in on a new phone and get your tra
 back. Without one, a lost or wiped phone means the backup can no longer be reached.</p>
 
 <h2 id="health"><span class="n">06</span>Health data and your consent</h2>
-<p>Training and fitness information about you, such as workouts, runs, bodyweight,
+<p>Training and fitness information about you, such as workouts, runs, bodyweight, height,
 injuries and health-check answers, is <strong>special category data</strong> under
 Article 9 of the GDPR. We process it only with your <strong>explicit consent</strong>
 (Article 9(2)(a)), which you give by using Orka to record your training, and
@@ -131,12 +131,18 @@ policy</a> covers those requests.</p>
 <p>With Orka Pro, writing or adjusting a programme sends a request to our server, which
 asks an AI model (Anthropic's Claude) to draft it.</p>
 <p><strong>It sends:</strong> the number of weeks, training days a week, your experience
-level, goal, session length, equipment, whether you run, and, if you do, your current
+level, goals (up to three, in order), where you train (home, gym, HYROX gym or
+outdoors), session length, equipment, whether you run, and, if you do, your current
 weekly distance, easy pace, race distance and the number of weeks until your race;
 how many yoga flows you'd like; and a list of exercise IDs to leave out.</p>
-<p><strong>It doesn't send:</strong> your name, email, account ID, bodyweight, heart rate,
-sleep, health-check answers, training history, location or the words you entered about
-an injury.</p>
+<p><strong>Each week of an Orka Coach Plan</strong>, so the coach can set the next one, it
+also sends a summary of the week: how many sessions were planned and how many you did,
+the distance you ran against the distance planned, a short note if your training load
+has been high, how many days you were away if you paused, and the app's own draft of
+your next week.</p>
+<p><strong>It doesn't send:</strong> your name, email, account ID, bodyweight, height, heart rate,
+sleep, health-check answers, your workout log (individual sessions, sets and weights),
+location or the words you entered about an injury.</p>
 <p><strong>About the excluded exercises.</strong> If you record an injury, the app works
 out which exercises load that area and sends only their IDs. A list of excluded
 exercises can still hint at the area involved, so we don't describe it as anonymous.</p>
