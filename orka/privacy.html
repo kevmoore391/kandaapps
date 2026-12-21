@@ -24,7 +24,7 @@
 <li><a href="#accounts">Your account and backup</a></li>
 <li><a href="#health">Health data and your consent</a></li>
 <li><a href="#apple-health">Apple Health</a></li>
-<li><a href="#strava">Strava</a></li>
+<li><a href="#strava">Strava, Garmin and Apple Watch</a></li>
 <li><a href="#location">Location and maps</a></li>
 <li><a href="#ai">What the AI coach receives</a></li>
 <li><a href="#processors">Who processes it, and where</a></li>
@@ -65,6 +65,7 @@ app.</p>
 <tr><td>Steps, resting heart rate, sleep and watch workouts, if you connect Apple Health</td><td>See §07</td><td>See §07</td></tr>
 <tr><td>How you feel today (fresh, OK, tired, or sore and where), if you answer</td><td>To lighten that day's suggested training</td><td><strong>Your phone only.</strong> Each answer lapses at midnight</td></tr>
 <tr><td>Your Strava connection, if you connect it</td><td>To post the workouts you finish to Strava</td><td>Our server. See §08</td></tr>
+<tr><td>Your Garmin connection, if you connect it</td><td>To put your planned runs on your Garmin Connect calendar</td><td>Our server. See §08</td></tr>
 <tr><td>Email address and password, if you create an account</td><td>To sign you in on any phone</td><td>Our authentication provider (password stored only as a hash)</td></tr>
 <tr><td>Subscription status</td><td>To unlock Orka Pro</td><td>RevenueCat and our server</td></tr>
 </table>
@@ -119,7 +120,8 @@ Health, so your activity rings include them.</li>
 <p>Information from Apple Health is never used for advertising or sold, and never
 shared with anyone except as this policy describes.</p>
 
-<h2 id="strava"><span class="n">08</span>Strava</h2>
+<h2 id="strava"><span class="n">08</span>Strava, Garmin and Apple Watch</h2>
+<h3>Strava</h3>
 <p>You can connect Orka to your Strava account in <em>Account → Connect Strava</em>, so
 the workouts you finish in Orka are posted to Strava. It is off until you connect it,
 and you can disconnect at any time.</p>
@@ -142,6 +144,35 @@ already on Strava stay there until you delete them in Strava.</li>
 </ul>
 <p>Once a workout is on Strava, Strava's own privacy policy and your Strava privacy
 settings decide who sees it.</p>
+
+<h3 id="garmin">Garmin</h3>
+<p>You can connect Orka to Garmin Connect in <em>Account → Runs on your watch</em>, so
+the runs in your plan for the next two weeks appear on your Garmin Connect calendar and
+reach your Garmin watch when it syncs. It is off until you connect it, and you can
+disconnect at any time.</p>
+<ul>
+<li><strong>What goes to Garmin:</strong> for each planned run, its name, its date and
+its steps: warm-up, repeats, recoveries and cool-down, with their distances or times and
+the pace range to hold. Nothing about you: never your bodyweight, injuries, health-check
+answers, heart rate, sleep or the workouts you have done.</li>
+<li><strong>What we keep:</strong> the access Garmin gives us (its tokens and your
+Garmin user number) and a record of which runs were sent, so a run is replaced rather
+than sent twice when your plan changes. These stay on our server and are never sent to
+the app. Orka asks Garmin only to put workouts on your calendar, not to read your
+Garmin data.</li>
+<li><strong>Removing it:</strong> <em>Disconnect</em> takes the runs Orka sent off your
+Garmin calendar, ends Orka's access and deletes what we kept. So do <em>Delete
+everything</em> and <em>Delete account</em>. If you remove Orka in Garmin Connect
+instead, Garmin tells us and we delete it the same way.</li>
+</ul>
+
+<h3>Apple Watch</h3>
+<p>If you turn on <em>Apple Watch</em> in <em>Account → Runs on your watch</em>, Orka
+schedules your planned runs in the Workout app on your watch, using Apple's WorkoutKit
+on your phone. The runs go from your phone to your watch through Apple; nothing extra is
+sent to our server. Turning it off takes Orka's runs off your watch.</p>
+<p>During a workout, the rest between sets can show on your lock screen and in the
+Dynamic Island. That is drawn on your phone and sends nothing anywhere.</p>
 
 <h2 id="location"><span class="n">09</span>Location and maps</h2>
 <p>Orka uses your location only while you are recording a run, walk or ride, including
@@ -197,6 +228,7 @@ when, and what it cost, to limit misuse and control costs.</p>
 <tr><td>RevenueCat</td><td>Managing subscriptions</td><td>United States</td></tr>
 <tr><td>Apple</td><td>App distribution, payments, Apple Health on your phone</td><td>Apple's own terms</td></tr>
 <tr><td>Strava</td><td>Receiving the workouts you choose to post, only if you connect it (§08)</td><td>United States</td></tr>
+<tr><td>Garmin</td><td>Receiving your planned runs for your Garmin calendar, only if you connect it (§08)</td><td>United States</td></tr>
 <tr><td>OpenStreetMap Foundation</td><td>Map tiles for the live run map (§09)</td><td>United Kingdom and its tile servers</td></tr>
 </table>
 <p>Where data goes to the United States, it is protected by the European Commission's
@@ -212,8 +244,8 @@ it from our server, straight away.</li>
 <li>If you never made an account, email us and we'll delete the backup kept under your
 anonymous ID within a month.</li>
 </ul>
-<p>Your Strava connection is kept until you disconnect it, or delete everything or your
-account (§08).</p>
+<p>Your Strava and Garmin connections are kept until you disconnect them, or delete
+everything or your account (§08).</p>
 <p>Records of AI coach requests are kept for 12 months for cost control. They contain
 no training content.</p>
 
