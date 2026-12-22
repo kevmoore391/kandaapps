@@ -104,7 +104,10 @@ device.</p>
 <p>Orka connects to Apple Health only if you allow it, and only for what your iPhone
 asks you to approve.</p>
 <ul>
-<li><strong>Steps:</strong> today's count, shown on the home screen. Not stored by us.</li>
+<li><strong>Steps:</strong> today's count and the last two weeks, shown in the app. When
+you ask for a new programme, your average daily steps over the last two weeks, rounded
+to 500, are sent to our server to work out daily calories, as in §10. Not stored by us
+and not passed to the AI model.</li>
 <li><strong>Weight:</strong> so bodyweight exercises count properly. Stored as your
 bodyweight, as in §03.</li>
 <li><strong>Resting heart rate and sleep:</strong> read while the app is open so a bad
@@ -196,13 +199,14 @@ outdoors), session length, equipment, whether you run, and, if you do, your curr
 weekly distance, easy pace, race distance and the number of weeks until your race;
 how many yoga flows you'd like; and a list of exercise IDs to leave out. When you ask
 for a new programme, it also sends your bodyweight rounded to the nearest kilogram and
-your height rounded to the nearest centimetre, if you have entered them, your answer to
+your height rounded to the nearest centimetre, if you have entered them, your average
+daily steps from Apple Health rounded to 500, if you have connected it, your answer to
 the sex question and, if losing weight is one of your goals, how much you'd like to lose
 a week. Our server uses these to work out a daily calorie range and protein, carbs and
 fat with a standard formula. The AI model receives your bodyweight, how much you'd like
-to lose and the numbers worked out, so it can write advice around them. Your height and
-your answer to the sex question stay with our server and are not passed on to the AI
-model. None of these are sent with the weekly review.</p>
+to lose and the numbers worked out, so it can write advice around them. Your height, your
+steps and your answer to the sex question stay with our server, are used only for that
+sum and are not passed on to the AI model. None of these are sent with the weekly review.</p>
 <p><strong>Each week of an Orka Coach Plan</strong>, so the coach can set the next one, it
 also sends a summary of the week: how many sessions were planned and how many you did,
 that week and since the plan began, how many you skipped, how hard you rated each
