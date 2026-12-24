@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Every invite link opens this page.
+     The invite is after the # in the address, which browsers never send to the
+     website, and nothing here sends it on. Keep it free of outside scripts. -->
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>You’ve been invited to see someone’s shifts</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #100d18;
+    color: #f4f1fb; font: 17px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 22rem; padding: 2rem 1.5rem; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 1rem; }
+  p { color: #c3bcd4; }
+  a.button, button { display: block; width: 100%; box-sizing: border-box; padding: .9rem; margin: .8rem 0;
+    border: 0; border-radius: 99px; background: #b9a8f2; color: #16101f; font: inherit;
+    font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+  button { background: #2a2539; color: #f4f1fb; }
+  [hidden] { display: none !important; }
+</style>
+</head><body>
+<main id="ok" hidden>
+  <h1>You’ve been invited to see someone’s shifts</h1>
+  <p>They show in Shiftling, a free download for iPhone. If you already have it, open the invite.</p>
+  <a class="button" id="open" href="#">Open in Shiftling</a>
+  <p>If you don’t have it yet, install it, then come back to this page or paste the link into the app.</p>
+  <!-- TO FILL IN: the App Store link, once there is one. -->
+  <button id="copy" type="button">Copy the invite link</button>
+  <p>The link works once, for 7 days.</p>
+</main>
+<main id="bad">
+  <h1>This invite link isn’t complete</h1>
+  <p>Part of it is missing. Open it again from the message you were sent, or ask for a new one.</p>
+</main>
+<script>
+  function show() {
+    var secret = location.hash.slice(1), ok = /^[A-Za-z0-9_-]{24}$/.test(secret);
+    document.getElementById('ok').hidden = !ok;
+    document.getElementById('bad').hidden = ok;
+    if (ok) document.getElementById('open').href = 'shiftling://join#' + secret;
+  }
+  addEventListener('hashchange', show);
+  show();
+  document.getElementById('copy').onclick = function () {
+    var button = this;
+    navigator.clipboard.writeText(location.href).then(
+      function () { button.textContent = 'Copied'; },
+      function () { button.textContent = 'Copy it from the address bar'; });
+  };
+</script>
+</body></html>

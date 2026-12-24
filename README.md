@@ -7,6 +7,7 @@ pages, and the Privacy and Terms pages the App Store requires for each app.
 /                  Kanda Apps
 /imaji/            Imaji: index, support, privacy, terms
 /orka/             Orka: index, support, privacy, terms
+/shiftling/        Shiftling: index, support, privacy, terms, and join (where invite links open)
 ```
 
 Each app folder has its `icon.jpg`, a copy of the app's 1024 icon at 440px.
@@ -33,3 +34,11 @@ Edit `orka/privacy.html` directly; the app repo's `docs/privacy-policy.md` is
 an August 2026 draft and is out of date. The same rule applies: it describes
 what the app does with health data, so change it with any change to sync,
 backup, Apple Health, location or the AI coach.
+
+## Editing Shiftling's pages
+
+Edit `shiftling/` directly. The app opens `support.html`, `privacy.html` and
+`terms.html`, and every invite it sends opens `join`, so don't move them. Keep
+`join.html` free of outside scripts: the invite is in the address. Its App Store
+link goes in once the app is on sale. The policy says what the app does with
+shifts, pay and sharing, so change it with any change to those.
