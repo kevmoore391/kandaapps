@@ -8,6 +8,7 @@ pages, and the Privacy and Terms pages the App Store requires for each app.
 /imaji/            Imaji: index, support, privacy, terms
 /orka/             Orka: index, support, privacy, terms
 /shiftling/        Shiftling: index, support, privacy, terms, and join (where invite links open)
+/big-night-in/     Big Night In: index, support, privacy, terms
 ```
 
 Each app folder has its `icon.jpg`, a copy of the app's 1024 icon at 440px.
@@ -34,6 +35,11 @@ Edit `orka/privacy.html` directly; the app repo's `docs/privacy-policy.md` is
 an August 2026 draft and is out of date. The same rule applies: it describes
 what the app does with health data, so change it with any change to sync,
 backup, Apple Health, location or the AI coach.
+
+## Editing Big Night In's pages
+
+Edit `big-night-in/` directly. The app opens `support.html`, `privacy.html` and
+`terms.html` there, so don't rename them.
 
 ## Editing Shiftling's pages
 
