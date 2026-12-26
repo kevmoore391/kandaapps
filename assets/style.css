@@ -201,10 +201,13 @@ html.js .reveal.in{opacity:1;transform:none}
 .prose ul li{position:relative;padding-left:26px;margin-bottom:9px}
 .prose ul li::before{content:"";position:absolute;left:6px;top:11px;width:6px;height:6px;
   border-radius:50%;background:var(--a1);opacity:.8}
-.prose table{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.prose table{border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+/* A wide table scrolls by itself, rather than widening the page. */
+.legal>*{min-width:0}
 .prose th{background:var(--bg2);font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
 .prose td,.prose th{border:0;border-bottom:1px solid var(--line)}
 .prose tr:last-child td{border-bottom:0}
+@media (max-width:480px){.prose table{font-size:13.5px}.prose td,.prose th{padding:8px 7px}.prose th{font-size:11px}}
 .prose blockquote{border:0;border-left:3px solid var(--a1);background:var(--bg2)}
 
 /* Highlighted opener — "the short version" and equivalents. */
