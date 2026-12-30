@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- The calendar's secret is after the # in the address, which browsers never send
+     to the website. Keep this page free of outside scripts. -->
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Shared calendar — Kanda Apps</title>
+<meta name="description" content="Make a calendar, send the link, and everyone marks when they are free, maybe or busy. No account, no email and no names.">
+<meta property="og:title" content="Shared calendar"><meta property="og:description" content="Mark when you are free, maybe or busy, and see what others have marked. No account, no email and no names.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="calendar.css">
+</head><body>
+
+<div class="nav"><div class="wrap">
+  <a class="logo" href="../"><img class="wordmark" src="../assets/kanda-wordmark.png" alt="Kanda Apps"></a>
+  <nav><a href="./">Shared calendar</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+</div></div>
+
+<main>
+<noscript><div class="wrap note"><h1>Shared calendar</h1><p class="lede">This page needs JavaScript to show a calendar.</p></div></noscript>
+
+<section class="hero" id="intro" hidden><div class="wrap">
+  <div class="eyebrow">Free, in your browser</div>
+  <h1>Shared calendar</h1>
+  <p class="lede">Make a calendar and send its link. Everyone who opens it can mark when they are free, maybe
+  or busy, and see what the others have marked.</p>
+  <div class="btns"><a class="btn btn-primary" href="#new">New calendar</a></div>
+  <div class="grid g3 facts">
+    <div class="card"><h3>The link is all you need</h3><p>There is no account and no email. Anyone with the link can see the calendar and add to it, so send it only to people you want there.</p></div>
+    <div class="card"><h3>No names</h3><p>A mark says free, maybe or busy. It never says who made it.</p></div>
+    <div class="card"><h3>Keep the link safe</h3><p>We can't look it up for you if it is lost. Bookmark it, or send it to yourself.</p></div>
+  </div>
+</div></section>
+
+<div class="wrap note" id="message" hidden role="status">
+  <h1></h1><p class="lede"></p>
+  <div class="btns"><button class="btn btn-primary" id="retry" type="button">Try again</button><a class="btn btn-ghost" id="another" href="#new">New calendar</a></div>
+</div>
+
+<div class="wrap" id="calendar" hidden>
+  <div class="top">
+    <h1 id="title" aria-live="polite"></h1>
+    <div class="actions">
+      <button class="btn btn-primary" id="copy" type="button">Copy link</button>
+      <a class="btn btn-ghost" href="./#new" target="_blank" rel="noopener">New calendar</a>
+    </div>
+  </div>
+  <div class="tools">
+    <div class="move">
+      <button class="round" id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="pill" id="today" type="button">Today</button>
+      <button class="round" id="next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="day">Day</button><button type="button" data-view="week">Week</button><button type="button" data-view="month">Month</button>
+    </div>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div id="grid"></div>
+  <div class="legend">
+    <span><i class="free">&#10003;</i>Free</span><span><i class="maybe">?</i>Maybe</span><span><i class="busy">&times;</i>Busy</span><span><i class="mine"></i>Includes you</span>
+  </div>
+  <p class="small" id="zone"></p>
+  <p class="small" id="forgetful" hidden>This browser isn't keeping data, so you won't be able to change your marks after you close this page.</p>
+  <div class="own">
+    <button type="button" class="link" id="clear-mine">Remove all my marks</button>
+    <button type="button" class="link" id="delete" hidden>Delete this calendar</button>
+  </div>
+</div>
+</main>
+
+<div id="picker" role="region" aria-label="Mark the days and times you selected" hidden><div class="inner">
+  <div class="picked"><strong id="picked"></strong><button class="round" id="close" type="button" aria-label="Cancel selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="when">
+    <label><input type="checkbox" id="allday">All day</label>
+    <span class="time"><select id="from" aria-label="From"></select> to <select id="to" aria-label="To"></select></span>
+    <button class="link" id="see-day" type="button">See this day</button>
+  </div>
+  <div class="mark">
+    <button type="button" class="free" data-status="free">Free</button><button type="button" class="maybe" data-status="maybe">Maybe</button><button type="button" class="busy" data-status="busy">Busy</button><button type="button" class="none" data-status="">Clear mine</button>
+  </div>
+</div></div>
+
+<dialog id="ask"><form method="dialog"><h2></h2><p></p><div class="btns"><button class="btn btn-ghost" value="">Cancel</button><button class="btn btn-primary" value="yes"></button></div></form></dialog>
+<div id="toast" role="status"></div>
+
+<footer><div class="wrap cols">
+  <div style="flex:1 1 240px">
+    <a class="logo" href="../" style="margin-bottom:12px"><img class="wordmark" src="../assets/kanda-wordmark.png" alt="Kanda Apps"></a>
+    <p style="margin:0;max-width:34ch">Small apps, made carefully. Built in Ireland.</p></div>
+  <div><h4>Apps</h4><a href="../imaji/">Imaji</a><a href="../orka/">Orka</a><a href="../shiftling/">Shiftling</a><a href="../big-night-in/">Big Night In</a><a href="./">Shared calendar</a></div>
+  <div><h4>Help</h4><a href="support.html">Shared calendar support</a></div>
+  <div><h4>Legal</h4><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></div>
+  <div><h4>Contact</h4><a href="mailto:support@kandaapps.com">support@kandaapps.com</a></div>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body></html>
