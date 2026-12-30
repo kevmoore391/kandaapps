@@ -9,6 +9,7 @@ pages, and the Privacy and Terms pages the App Store requires for each app.
 /orka/             Orka: index, support, privacy, terms
 /shiftling/        Shiftling: index, support, privacy, terms, and join (where invite links open)
 /big-night-in/     Big Night In: index, support, privacy, terms
+/calendar/         Shared calendar: the page itself, support, privacy, terms
 ```
 
 Each app folder has its `icon.jpg`, a copy of the app's 1024 icon at 440px.
@@ -40,6 +41,18 @@ backup, Apple Health, location or the AI coach.
 
 Edit `big-night-in/` directly. The app opens `support.html`, `privacy.html` and
 `terms.html` there, so don't rename them.
+
+## Shared calendar
+
+A working page, not an app's page: `calendar/app.js` (the page) and `calendar/logic.js`
+(dates and marks). The marks are in the sidekick-trainer Supabase project, in a schema of
+their own that only the functions in `supabase/migrations/kanda_0003_shared_calendar.sql`
+can reach. The secret in a link is after the `#`, so keep outside scripts off the page. The
+policy says exactly what is stored, so change it with any change to that.
+
+`node --test tests/*.test.mjs` runs the tests, against a throwaway local Postgres. It needs
+Postgres 14 or later and Playwright, and never touches the live project. Set `SHOTS` to a
+folder to keep pictures.
 
 ## Editing Shiftling's pages
 
