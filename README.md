@@ -16,6 +16,8 @@ Each app folder has its `icon.jpg`, a copy of the app's 1024 icon at 440px.
 Colours in `assets/style.css` match the apps' own (aubergine, lilac, gold).
 
 Static HTML, no build step. Served by GitHub Pages from the `main` branch.
+Each merge to `main` publishes the site, usually within a minute. If the job sticks in the
+queue and can't be cancelled, another merge starts a new one.
 
 ## Adding an app
 
