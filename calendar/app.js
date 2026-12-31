@@ -7,6 +7,7 @@ const API_KEY = 'sb_publishable_Uwtn9uyPntG4FuA16iLX5w_3QmJSk_7';
 const POLL = 20000;
 const GLYPH = { free: '\u2713', maybe: '?', busy: '\u00d7' };
 
+const PAGE = document.title;
 const touch = () => matchMedia('(pointer: coarse)').matches;
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) {
@@ -56,7 +57,7 @@ async function call(name, body) {
 // ---- State ----
 
 let token = null;     // the secret in the link
-let cal = null;       // what is shown: { zone, revision, maker, marks: [{ s, e, status, mine }] }
+let cal = null;       // what is shown: { zone, name, revision, maker, marks: [{ s, e, status, mine }] }
 let saved = null;     // the same, as the server last sent it
 let queue = [];       // changes shown but not saved yet, oldest first: { name, body, show, done, sel }
 let view = 'month';
@@ -79,6 +80,7 @@ const overlay = () => { cal = { ...saved, marks: queue.reduce((marks, job) => jo
 function leave() {
   cal = saved = token = null;
   queue = [];
+  document.title = PAGE;
   delete document.body.dataset.saving;
   select(null);
 }
@@ -157,6 +159,13 @@ async function refresh() {
 
 function render() {
   $('title').textContent = L.title(view, day);
+  // A server without names yet sends none, and then there is nothing to offer.
+  $('name-row').hidden = !cal.name && !(cal.maker && 'name' in cal);
+  $('name').textContent = cal.name ?? '';
+  $('name').hidden = !cal.name;
+  $('rename').hidden = !cal.maker;
+  $('rename').textContent = cal.name ? 'Rename' : 'Name this calendar';
+  document.title = cal.name ? `${cal.name} \u2014 Shared calendar` : PAGE;
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
   $('back').setAttribute('aria-label', 'Previous ' + view);
   $('next').setAttribute('aria-label', 'Next ' + view);
@@ -558,13 +567,36 @@ if (shares) $('copy').textContent = 'Share link';
 $('copy').onclick = async () => {
   if (shares) {
     // Closing the share sheet isn't a failure.
-    try { return await navigator.share({ title: 'Shared calendar', url: location.href }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { return await navigator.share({ title: cal.name ?? 'Shared calendar', url: location.href }); } catch (e) { if (e.name === 'AbortError') return; }
   }
   try {
     await navigator.clipboard.writeText(location.href);
     toast('Link copied');
   } catch {
     toast('Copy the link from the address bar');
+  }
+};
+$('rename').onclick = () => {
+  $('new-name').value = cal.name ?? '';
+  $('naming').returnValue = '';
+  $('naming').showModal();
+  $('new-name').select();
+};
+$('naming-cancel').onclick = () => $('naming').close('');
+$('naming').onclose = async () => {
+  const name = $('new-name').value.trim();
+  if ($('naming').returnValue !== 'yes' || !cal || name === (cal.name ?? '')) return;
+  const mine = load;
+  try {
+    const state = await call('rename', { p_token: token, p_name: name });
+    if (mine !== load) return;
+    if (!state) { leave(); return gone(); }
+    // A mark saved meanwhile may already have brought something newer.
+    if (state.revision > saved.revision) take(state);
+    if (drag) stale = true; else render();
+    toast(name ? 'Name saved' : 'Name removed');
+  } catch {
+    if (mine === load) toast("The name wasn't saved. Check your connection and try again.");
   }
 };
 $('clear-mine').onclick = async () => {
