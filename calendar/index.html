@@ -47,7 +47,10 @@
 
 <div class="wrap" id="calendar" hidden>
   <div class="top">
-    <h1 id="title" aria-live="polite"></h1>
+    <div class="heading">
+      <div class="name" id="name-row" hidden><strong id="name"></strong><button class="link" id="rename" type="button"></button></div>
+      <h1 id="title" aria-live="polite"></h1>
+    </div>
     <div class="actions">
       <button class="btn btn-primary" id="copy" type="button">Copy link</button>
       <a class="btn btn-ghost" href="./#new" target="_blank" rel="noopener">New calendar</a>
@@ -96,6 +99,10 @@
 </div></div>
 
 <dialog id="ask"><form method="dialog"><h2></h2><p></p><div class="btns"><button class="btn btn-ghost" value="">Cancel</button><button class="btn btn-primary" value="yes"></button></div></form></dialog>
+<dialog id="naming" aria-labelledby="naming-title"><form method="dialog"><h2 id="naming-title">Name this calendar</h2>
+  <p>Everyone with the link sees it. Say what the calendar is for, and leave people's names out.</p>
+  <label>Name<input id="new-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+  <div class="btns"><button class="btn btn-ghost" value="" type="button" id="naming-cancel">Cancel</button><button class="btn btn-primary" value="yes">Save</button></div></form></dialog>
 <div id="toast" role="status"></div>
 
 <footer><div class="wrap cols">

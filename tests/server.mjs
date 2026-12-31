@@ -31,7 +31,9 @@ export async function serve() {
   sql(`create role anon; create role authenticated; create role service_role;
        create schema extensions; create extension pgcrypto schema extensions;
        alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
-  sql(readFileSync(join(root, 'supabase/migrations/kanda_0003_shared_calendar.sql'), 'utf8'));
+  for (const f of ['kanda_0003_shared_calendar', 'kanda_0004_calendar_names']) {
+    sql(readFileSync(join(root, `supabase/migrations/${f}.sql`), 'utf8'));
+  }
 
   const quote = (v) => (v == null ? 'null' : `'${(typeof v === 'object' ? JSON.stringify(v) : String(v)).replaceAll("'", "''")}'`);
   const rpc = (name, body, role = 'anon') => new Promise((done) => {

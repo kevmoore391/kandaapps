@@ -14,7 +14,7 @@ test('pictures: every view, dark and light, phone, small phone and large text', 
             (1,2,'18h','22h','free'),(2,2,'18h','22h','free'),(3,2,'19h','21h','free'),(4,2,'8h','9h30m','busy'),
             (1,4,'0h','48h','free'),(2,4,'0h','48h','maybe'),(3,5,'10h30m','11h','busy')) v(p,n,a0,b0,st),
     lateral (select date_trunc('week', now()::timestamp) + interval '14 days' + n * interval '1 day' d, a0::interval a, b0::interval b) x;
-    update shared_calendar.calendars set revision = revision + 1 where true`);
+    update shared_calendar.calendars set name = 'Weekend away', revision = revision + 1 where true`);
   const look = async (page, name) => {
     await visit(page, url);
     const small = page.viewportSize().width < 721;

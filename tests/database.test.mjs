@@ -132,6 +132,26 @@ test('bad input is refused', async () => {
   assert.equal((await ok('open', { p_token: t, p_key: ann })).marks.length, 0);
 });
 
+test('only the maker can name a calendar, and everyone sees it', async () => {
+  const t = await make();
+  const name = (p_name, p_key = ann) => ok('rename', { p_token: t, p_key, p_name });
+  const { revision, name: none } = await ok('open', { p_token: t, p_key: ann });
+  assert.equal(none, null);
+  const named = await name("  Mam's   60th, \u00e9t\u00e9 ");
+  assert.equal(named.name, "Mam's 60th, \u00e9t\u00e9");
+  assert.ok(named.revision > revision, 'so open pages pick it up');
+  await fails('rename', { p_token: t, p_key: bob, p_name: 'Mine now' }, /not_maker/);
+  assert.equal((await ok('open', { p_token: t, p_key: bob })).name, named.name);
+  await put(t, bob, 'busy', [day(3), day(4)]);
+  assert.equal((await name('x'.repeat(40))).name.length, 40);
+  await fails('rename', { p_token: t, p_key: ann, p_name: 'x'.repeat(41) }, /bad_name/);
+  await fails('rename', { p_token: t, p_key: ann, p_name: 'a\u0007b' }, /bad_name/);
+  const gone = await name('   ');
+  assert.deepEqual([gone.name, gone.marks.length], [null, 1]);
+  assert.equal(await ok('rename', { p_token: 'x'.repeat(24), p_key: ann, p_name: 'A' }), null);
+  assert.equal((await s.rpc('shared_calendar_rename', { p_token: t, p_key: ann, p_name: 'A' }, 'authenticated')).status, 400);
+});
+
 test('a calendar can fill up, and says so', async () => {
   const t = await make();
   s.sql(`insert into shared_calendar.marks select (select id from shared_calendar.calendars order by created_at desc limit 1),
