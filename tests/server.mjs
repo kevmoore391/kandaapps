@@ -42,13 +42,14 @@ export async function serve() {
         : { status: 200, body: JSON.parse(out) }));
   });
 
-  const state = { offline: false, calls: [] };
+  const state = { offline: false, wait: 0, calls: [] };
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://x').pathname;
     if (path.startsWith('/rpc/')) {
       let text = '';
       for await (const chunk of req) text += chunk;
       state.calls.push({ url: req.url, name: path.slice(5) });
+      if (state.wait) await new Promise((ok) => setTimeout(ok, state.wait));
       if (state.offline) return req.socket.destroy();
       const r = await rpc(path.slice(5).replace(/\W/g, ''), JSON.parse(text));
       res.writeHead(r.status, { 'Content-Type': 'application/json' });

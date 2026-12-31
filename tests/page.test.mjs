@@ -20,6 +20,7 @@ test('works from the keyboard', async () => {
 test('days that have passed cannot be marked', async () => {
   const ann = await person();
   await create(ann);
+  await ann.locator('#today').click();
   await ann.getByRole('button', { name: 'Previous month' }).click();
   await cell(ann, 3).click();
   await ann.getByText('That day has passed').waitFor();
@@ -61,6 +62,7 @@ test('a lost connection says so, keeps the selection, and can be retried', async
   s.state.offline = true;
   await ann.locator('.mark .busy').click();
   await ann.getByText("That wasn't saved").waitFor();
+  assert.equal(await ann.locator('.chip').count(), 0, 'a mark that was not saved is taken off');
   assert.ok(await ann.locator('#picker').isVisible());
   s.state.offline = false;
   await save(ann, 'Busy');
@@ -90,6 +92,6 @@ test('someone in another time zone is told whose clock it is', async () => {
   const ann = await person(), zoe = await person({ timezoneId: 'America/New_York' });
   const url = await create(ann);
   await visit(zoe, url);
-  assert.match(await zoe.locator('#zone').textContent(), /Times are Dublin time, which may differ from yours/);
-  assert.match(await ann.locator('#zone').textContent(), /Times are Dublin time\.$/);
+  assert.match(await zoe.locator('#zone').textContent(), /Times are in the Dublin time zone, which may not be yours/);
+  assert.match(await ann.locator('#zone').textContent(), /Times are in the Dublin time zone\.$/);
 });
