@@ -12,6 +12,7 @@ before(async () => { s = await serve(); browser = await chromium.launch(); });
 after(async () => { await browser?.close(); s?.stop(); });
 afterEach(async () => {
   s.state.offline = false;
+  s.state.wait = 0;
   s.sql('delete from shared_calendar.calendars where true');
   for (const c of open.splice(0)) await c.close();
 });
@@ -37,11 +38,18 @@ export async function create(page) {
   return page.url();
 }
 export const visit = async (page, url) => { await page.goto(url); await page.locator('#grid .cell').first().waitFor(); };
+// The page shows a mark before the server has it.
+export const saved = (page) => page.locator('body:not([data-saving])').waitFor();
 export const save = async (page, name) => {
   await page.locator('.mark').getByRole('button', { name, exact: true }).click();
   await page.locator('#picker').waitFor({ state: 'hidden' });
+  await saved(page);
 };
-export const nextMonth = (page) => page.getByRole('button', { name: 'Next month' }).click();
+// From today, because a calendar opens at its first mark.
+export const nextMonth = async (page) => {
+  await page.locator('#today').click();
+  await page.getByRole('button', { name: 'Next month' }).click();
+};
 export const cell = (page, n) => page.locator('.cell:not(.other)').nth(n - 1);
 export const slot = (page, col, h) => page.locator('.col').nth(col).locator('.slot').nth(h);
 export const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

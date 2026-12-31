@@ -18,6 +18,7 @@ test('pictures: every view, dark and light, phone, small phone and large text', 
   const look = async (page, name) => {
     await visit(page, url);
     const small = page.viewportSize().width < 721;
+    await page.locator('#today').click();
     await page.getByRole('button', { name: 'Week', exact: true }).click();
     for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next week' }).click();
     await page.locator('.dayhead').nth(4).click();
@@ -30,6 +31,11 @@ test('pictures: every view, dark and light, phone, small phone and large text', 
     await shot(page, `${name}-day`);
     await page.getByRole('button', { name: 'Month', exact: true }).click();
     await shot(page, `${name}-month`);
+    await page.locator('#best').scrollIntoViewIfNeeded();
+    await still(page);
+    await shot(page, `${name}-best`);
+    assert.ok(await wide(page) <= 0, name + ' best days are wider than the screen');
+    assert.ok(await page.evaluate(() => { const b = document.querySelector('#best .card').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; }), name + ' card is cut off');
     await page.locator('.cell:has(.chip)').nth(1).click();
     await still(page);
     await shot(page, `${name}-month-picking`);
@@ -47,10 +53,12 @@ test('pictures: every view, dark and light, phone, small phone and large text', 
   ]);
   // The picture on the home page: calendar/shots/month.jpg.
   const home = await phone({ viewport: { width: 390, height: 844 } });
+  await home.addInitScript(() => { navigator.share = async () => {}; });
   await visit(home, url);
-  await home.getByRole('button', { name: 'Next month' }).click();
   await shot(home, 'home-page-phone');
   const intro = await person(), introPhone = await phone();
+  const introLight = await person({ colorScheme: 'light' });
+  await introLight.goto(s.url + '/calendar/'); await shot(introLight, 'intro-light');
   await intro.goto(s.url + '/calendar/'); await shot(intro, 'intro');
   await introPhone.goto(s.url + '/calendar/'); await shot(introPhone, 'phone-intro');
   await introPhone.goto(s.url + '/calendar/#abc'); await introPhone.reload(); await shot(introPhone, 'phone-gone');

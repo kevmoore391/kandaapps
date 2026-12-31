@@ -75,3 +75,44 @@ test('describing a selection', () => {
   assert.match(L.describe({ d0: d, d1: d, from: 0, to: 1440 }), /^Tuesday,? 5 January, all day$/);
   assert.match(L.describe({ d0: d, d1: d + 1, from: 540, to: 600 }), /09:00 to 10:00 each day$/);
 });
+
+test('opens at the first mark ahead, and not on a month that is nearly over', () => {
+  const d = day('2027-01-10');
+  assert.equal(L.opening([], d), d);
+  assert.equal(L.opening([], day('2027-01-26')), day('2027-02-01'));
+  assert.equal(L.opening([], day('2027-01-25')), day('2027-01-25'));
+  assert.equal(L.opening([mark('2027-01-02T00:00', '2027-01-03T00:00', 'free')], d), d, 'past marks do not count');
+  assert.equal(L.opening([mark('2027-03-09T00:00', '2027-03-10T00:00', 'busy'), mark('2027-02-04T10:00', '2027-02-04T11:00', 'free')], d), day('2027-02-04'));
+  assert.equal(L.opening([mark('2027-01-02T00:00', '2027-02-03T00:00', 'free')], d), d, 'a mark already under way');
+});
+
+test('the best days: most free, then fewest busy, and never only one person', () => {
+  const all = (d, ...of) => of.map((x) => mark(`2027-01-${d}T00:00`, `2027-01-${+d + 1}T00:00`, x));
+  const marks = [...all('11', 'free'), ...all('12', 'free', 'free', 'busy'), ...all('13', 'free', 'free'),
+    ...all('14', 'free', 'maybe'), ...all('15', 'maybe', 'maybe'), ...all('16', 'free', 'free', 'free', 'busy'), ...all('17', 'busy', 'free')];
+  const now = at('2027-01-10T12:00');
+  assert.deepEqual(L.best(marks, now, 9).map((b) => b.d - day('2027-01-01') + 1), [16, 13, 12, 14]);
+  assert.equal(L.best(marks, now).length, 3);
+  assert.deepEqual(L.best([], now), []);
+  // The part of a day that everyone shares, and not once it has gone.
+  const part = [mark('2027-01-20T09:00', '2027-01-20T13:00', 'free'), mark('2027-01-20T11:00', '2027-01-20T15:00', 'free')];
+  assert.deepEqual(L.best(part, now).map((b) => [b.s, b.e, b.free]), [[660, 780, 2]]);
+  assert.equal(L.best(part, at('2027-01-20T12:59')).length, 1);
+  assert.equal(L.best(part, at('2027-01-20T13:00')).length, 0);
+});
+
+test('a change shown before it is saved cuts and joins only your own marks', () => {
+  const show = (marks) => marks.map((m) => [L.iso(m.s).slice(8), L.iso(m.e).slice(8), m.status, !!m.mine].join(' ')).sort();
+  const mine = [mark('2027-01-10T00:00', '2027-01-13T00:00', 'free', true), mark('2027-01-11T00:00', '2027-01-12T00:00', 'busy')];
+  const over = [{ s: '2027-01-11T00:00', e: '2027-01-12T00:00' }];
+  assert.deepEqual(show(L.apply(mine, over, null)),
+    ['10T00:00 11T00:00 free true', '11T00:00 12T00:00 busy false', '12T00:00 13T00:00 free true']);
+  const cut = L.apply(mine, over, 'maybe');
+  assert.equal(cut.length, 4);
+  assert.deepEqual(show(L.apply(cut, over, 'free')), ['10T00:00 13T00:00 free true', '11T00:00 12T00:00 busy false']);
+});
+
+test('the time now on the calendar clock', () => {
+  assert.equal(L.iso(L.clockNow('America/New_York', new Date('2027-01-05T03:20Z'))), '2027-01-04T22:20');
+  assert.equal(L.iso(L.clockNow('Europe/Dublin', new Date('2027-07-05T23:05Z'))), '2027-07-06T00:05');
+});

@@ -7,6 +7,7 @@ const API_KEY = 'sb_publishable_Uwtn9uyPntG4FuA16iLX5w_3QmJSk_7';
 const POLL = 20000;
 const GLYPH = { free: '\u2713', maybe: '?', busy: '\u00d7' };
 
+const touch = () => matchMedia('(pointer: coarse)').matches;
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -55,21 +56,31 @@ async function call(name, body) {
 // ---- State ----
 
 let token = null;     // the secret in the link
-let cal = null;       // { zone, revision, maker, marks: [{ s, e, status, mine }] }
+let cal = null;       // what is shown: { zone, revision, maker, marks: [{ s, e, status, mine }] }
+let saved = null;     // the same, as the server last sent it
+let queue = [];       // changes shown but not saved yet, oldest first: { name, body, show, done, sel }
 let view = 'month';
 let day = 0;          // the day in view
 let today = 0;
 let sel = null;       // { d0, d1, from, to }
 let focused = null;   // the cell the keyboard is on: { d, h }
 let scrollTop = null; // null until a day or week view has opened at the morning
-let busy = false;     // a change is being saved
+let stale = false;    // something arrived during a drag, so draw again after it
 let load = 0;         // goes up when the page moves to another calendar
 
 function take(state) {
-  cal = {
+  saved = {
     ...state,
     marks: state.marks.map((m) => ({ ...m, s: L.parse(m.s), e: L.parse(m.e) })),
   };
+  overlay();
+}
+const overlay = () => { cal = { ...saved, marks: queue.reduce((marks, job) => job.show(marks), saved.marks) }; };
+function leave() {
+  cal = saved = token = null;
+  queue = [];
+  delete document.body.dataset.saving;
+  select(null);
 }
 
 // ---- Which screen ----
@@ -92,9 +103,7 @@ const gone = () => message('There is no calendar at this link',
 async function start() {
   const mine = ++load;
   const hash = location.hash.slice(1);
-  cal = null;
-  token = null;
-  select(null);
+  leave();
   if (!hash) return screen('intro');
   try {
     let secret = hash;
@@ -114,7 +123,8 @@ async function start() {
     if (!state) return gone();
     token = secret;
     take(state);
-    today = day = L.today(cal.zone);
+    today = L.today(cal.zone);
+    day = L.opening(cal.marks, today);
     screen('calendar');
     render();
   } catch (e) {
@@ -129,12 +139,12 @@ async function start() {
 
 // Picks up what others have marked while the page is open.
 async function refresh() {
-  if (!cal || busy || drag || document.hidden) return;
+  if (!cal || queue.length || drag || document.hidden) return;
   const mine = load;
   try {
     const state = await call('open', { p_token: token, p_revision: cal.revision });
-    if (mine !== load || busy || drag) return;
-    if (!state) { select(null); cal = null; return gone(); }
+    if (mine !== load || queue.length || drag) return;
+    if (!state) { leave(); return gone(); }
     const now = L.today(cal.zone);
     if (state.marks && state.revision > cal.revision) take(state);
     else if (now === today) return;
@@ -150,18 +160,22 @@ function render() {
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
   $('back').setAttribute('aria-label', 'Previous ' + view);
   $('next').setAttribute('aria-label', 'Next ' + view);
-  // A finger scrolls the page, so it stretches a selection by its corner instead.
-  const more = matchMedia('(pointer: coarse)').matches ? 'Drag its corner to cover more.' : 'Drag to cover more.';
-  $('hint').textContent = view === 'month' ? `Choose a day to mark. ${more}`
-    : `Choose a time to mark, or a date for the whole day. ${more}`;
+  // A finger scrolls the page, so it stretches a selection by its corner instead: the bar says so.
+  $('hint').textContent = (view === 'month' ? 'Choose a day to mark.' : 'Choose a time, or a date for the whole day.')
+    + (touch() ? '' : ' Drag to cover more.');
   let same = true;
   try { same = Intl.DateTimeFormat().resolvedOptions().timeZone === cal.zone; } catch { /* Say the zone anyway. */ }
   const place = cal.zone.split('/').pop().replaceAll('_', ' ');
-  $('zone').textContent = `Anyone with the link can see this calendar and add to it. Times are ${place} time${same ? '' : ', which may differ from yours'}.`;
+  $('zone').textContent = `Anyone with the link can see this calendar and add to it. Times are in the ${place} time zone${same ? '' : ', which may not be yours'}.`;
   $('forgetful').hidden = remembers;
   $('clear-mine').disabled = !cal.marks.some((m) => m.mine);
   $('clear-mine').hidden = $('clear-mine').disabled;
   $('delete').hidden = !cal.maker;
+
+  const top = L.best(cal.marks, L.clockNow(cal.zone));
+  $('best').hidden = !top.length;
+  $('best-key').hidden = !top.length;
+  $('best-list').replaceChildren(...top.map(bestCard));
 
   const grid = $('grid');
   const hadFocus = grid.contains(document.activeElement);
@@ -172,20 +186,46 @@ function render() {
     const d = days.includes(day) && day >= today ? day : days.find((x) => x >= today);
     focused = d == null ? null : { d, h: focused?.h ?? 9 };
   }
-  grid.replaceChildren(view === 'month' ? month(days) : hours(days));
+  grid.replaceChildren(view === 'month' ? month(days, new Set(top.map((t) => t.d))) : hours(days));
   const scroll = grid.querySelector('.scroll');
   if (scroll) scroll.scrollTop = scrollTop ?? 8 * 44;
   if (hadFocus) cellAt(focused)?.focus({ preventScroll: true });
   drawSelection();
 }
 
+const star = () => document.querySelector('#best-key svg').cloneNode(true);
 function part(cls, p, extra) {
   const e = el('span', `${cls} ${p.status}${p.mine ? ' mine' : ''}`);
   e.append(el('span', 'g', GLYPH[p.status] + (p.count > 1 ? p.count : '')), el('span', 'w', L.label(p) + (extra ?? '')));
   return e;
 }
 
-function month(days) {
+// A day most people can make. Choosing it opens that day at that time.
+function bestCard(t) {
+  const b = el('button', 'card');
+  const counts = el('span', 'counts');
+  for (const p of t.parts) {
+    const c = el('span', p.status);
+    c.append(el('i', '', GLYPH[p.status]), `${p.count} ${p.status}`);
+    counts.append(c);
+  }
+  const when = L.times(t.s, t.e);
+  b.append(el('strong', '', L.longDate(t.d)), el('span', 'at', when[0].toUpperCase() + when.slice(1)), counts);
+  b.onclick = () => {
+    select(null);
+    view = 'day';
+    day = t.d;
+    focused = { d: t.d, h: Math.floor(t.s / 60) };
+    render();
+    const box = $('grid').querySelector('.scroll');
+    box.scrollTop = t.e - t.s === L.DAY ? 8 * 44 : (t.s / 60 - 1) * 44;
+    $('calendar').scrollIntoView();
+    cellAt(focused)?.focus({ preventScroll: true });
+  };
+  return b;
+}
+
+function month(days, good) {
   const box = el('div', 'month');
   for (const d of days.slice(0, 7)) box.append(el('div', 'dow', L.format(d, { weekday: 'short' })));
   const first = L.monthStart(day), end = L.monthStart(day, 1);
@@ -198,6 +238,7 @@ function month(days) {
     b.classList.toggle('now', d === today);
     b.tabIndex = focused?.d === d ? 0 : -1;
     b.append(el('span', 'n', L.format(d, { day: 'numeric' })));
+    if (good.has(d)) { b.classList.add('best'); b.append(star()); }
     const show = list.length > 3 ? 2 : 3;
     for (const g of list.slice(0, show)) {
       b.append(part('chip', g, g.s === 0 && g.e === L.DAY ? '' : ` ${L.clock(g.s)}\u2013${L.clock(g.e)}`));
@@ -207,7 +248,7 @@ function month(days) {
       e.append(el('span', 'w', ' more'));
       b.append(e);
     }
-    b.setAttribute('aria-label', [L.longDate(d) + (d === today ? ', today' : ''),
+    b.setAttribute('aria-label', [L.longDate(d) + (d === today ? ', today' : '') + (good.has(d) ? ', one of the best days' : ''),
       ...list.map((g) => `${L.spoken(g)} ${L.times(g.s, g.e)}`)].join('. '));
     box.append(b);
   }
@@ -301,8 +342,8 @@ function drawPicker() {
   $('from').value = sel.from;
   $('to').value = sel.to;
   $('see-day').hidden = view === 'day' || sel.d0 !== sel.d1;
+  $('stretch').hidden = !touch() || sel.d0 !== sel.d1;
   for (const b of document.querySelectorAll('[data-status]')) {
-    b.disabled = busy;
     b.hidden = !b.dataset.status && !L.hasMine(cal.marks, sel);
   }
 }
@@ -347,7 +388,7 @@ function reveal() {
 }
 
 $('grid').addEventListener('pointerdown', (e) => {
-  if (e.button || busy) return;
+  if (e.button) return;
   if (e.target.closest('.grip')) {
     // The end being dragged moves; the other corner stays.
     drag = view === 'month' ? { d: sel.d0, whole: true, from: sel.from, to: sel.to }
@@ -377,7 +418,8 @@ addEventListener('pointermove', (e) => {
 const drop = () => {
   if (!drag) return;
   drag = null;
-  drawSelection();
+  if (stale) render(); else drawSelection();
+  stale = false;
   reveal();
   // The click that follows would start a new selection.
   skipClick = true;
@@ -387,7 +429,7 @@ addEventListener('pointerup', drop);
 addEventListener('pointercancel', drop);
 
 $('grid').addEventListener('click', (e) => {
-  if (skipClick || busy || e.target.closest('.grip')) return;
+  if (skipClick || e.target.closest('.grip')) return;
   const s = spot(e.target);
   if (s) choose(s);
 });
@@ -433,36 +475,54 @@ $('allday').onchange = () => select({ ...sel, ...($('allday').checked ? { from: 
 $('close').onclick = () => { select(null); cellAt(focused)?.focus(); };
 $('see-day').onclick = () => { day = sel.d0; view = 'day'; select(null); render(); };
 
-async function change(name, body, done) {
-  if (busy) return;
-  busy = true;
-  drawPicker();
+// Shows a change at once and saves it behind, one at a time, so nobody waits for
+// the server between one day and the next.
+function change(name, body, show, done) {
+  queue.push({ name, body, show, done, sel });
+  sel = null;
+  overlay();
+  render();
+  cellAt(focused)?.focus({ preventScroll: true });
+  if (queue.length === 1) save();
+}
+async function save() {
   const mine = load;
-  let ok = false;
-  try {
-    const state = await call(name, { p_token: token, ...body });
+  document.body.dataset.saving = '';
+  while (queue.length) {
+    const job = queue[0];
+    let state, failed;
+    try {
+      state = await call(job.name, { p_token: token, ...job.body });
+    } catch (e) {
+      failed = e;
+    }
     if (mine !== load) return;
-    if (!state) { busy = false; select(null); cal = null; return gone(); }
-    take(state);
-    sel = null;
-    ok = true;
-    toast(done);
-  } catch (e) {
-    if (mine !== load) return;
-    toast({
-      calendar_full: 'This calendar has as many marks as it can hold',
-      bad_range: 'Marks can be up to three years ahead',
-    }[e.message] ?? "That wasn't saved. Check your connection and try again.");
-  } finally {
-    busy = false;
-    if (mine === load && cal) render();
-    if (ok) cellAt(focused)?.focus({ preventScroll: true });
+    if (!failed && !state) { leave(); return gone(); }
+    queue.shift();
+    if (failed) {
+      // Take it off the page again, and choose the same days ready for another try.
+      overlay();
+      if (!sel && !drag && job.sel) {
+        sel = job.sel;
+        if (!L.daysIn(view, day).includes(sel.d0)) day = sel.d0;
+      }
+      toast({
+        calendar_full: 'This calendar has as many marks as it can hold',
+        bad_range: 'Marks can be up to three years ahead',
+      }[failed.message] ?? "That wasn't saved. Check your connection and try again.");
+    } else {
+      take(state);
+      if (!queue.length) toast(job.done);
+    }
+    if (drag) stale = true; else render();
   }
+  delete document.body.dataset.saving;
 }
 for (const b of document.querySelectorAll('[data-status]')) {
   b.onclick = () => {
     const status = b.dataset.status || null;
-    change('mark', { p_ranges: L.ranges(sel), p_status: status },
+    const list = L.ranges(sel);
+    change('mark', { p_ranges: list, p_status: status }, (marks) => L.apply(marks, list, status),
       status ? 'Marked as ' + status : 'Your marks are cleared');
   };
 }
@@ -487,11 +547,19 @@ function ask(title, text, yes) {
 const move = (by) => { select(null); day = L.step(view, day, by); render(); };
 $('back').onclick = () => move(-1);
 $('next').onclick = () => move(1);
+addEventListener('beforeunload', (e) => { if (queue.length) e.preventDefault(); });
 $('today').onclick = () => { select(null); today = day = L.today(cal.zone); render(); };
 for (const b of document.querySelectorAll('[data-view]')) {
   b.onclick = () => { if (sel) day = sel.d0; view = b.dataset.view; select(null); render(); };
 }
+// A phone's own share sheet has Copy in it, beside the apps people send links with.
+const shares = touch() && !!navigator.share;
+if (shares) $('copy').textContent = 'Share link';
 $('copy').onclick = async () => {
+  if (shares) {
+    // Closing the share sheet isn't a failure.
+    try { return await navigator.share({ title: 'Shared calendar', url: location.href }); } catch (e) { if (e.name === 'AbortError') return; }
+  }
   try {
     await navigator.clipboard.writeText(location.href);
     toast('Link copied');
@@ -501,7 +569,7 @@ $('copy').onclick = async () => {
 };
 $('clear-mine').onclick = async () => {
   if (await ask('Remove all your marks?', "Every mark you made in this calendar from this browser goes. Other people's stay.", 'Remove')) {
-    change('clear_mine', {}, 'Your marks are removed');
+    change('clear_mine', {}, (marks) => marks.filter((m) => !m.mine), 'Your marks are removed');
   }
 };
 $('delete').onclick = async () => {
@@ -509,8 +577,7 @@ $('delete').onclick = async () => {
   try {
     if (!await call('delete', { p_token: token })) throw new Error();
     load++;
-    cal = null;
-    select(null);
+    leave();
     history.replaceState(null, '', location.pathname);
     message('The calendar is deleted', 'Its link no longer works.', { another: true });
   } catch {

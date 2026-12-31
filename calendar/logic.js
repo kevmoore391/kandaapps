@@ -27,16 +27,29 @@ export const clock = (min) =>
 export const times = (from, to) =>
   from === 0 && to === DAY ? 'all day' : clock(from) + ' to ' + clock(to);
 
-/** Today where the calendar is, which may not be the date where the reader is. */
-export function today(zone, now = new Date()) {
-  let parts;
-  const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+/** This moment on the calendar's clock, which may not be the reader's. */
+export function clockNow(zone, now = new Date()) {
+  const options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+  let format;
   try {
-    parts = new Intl.DateTimeFormat('en-CA', { ...options, timeZone: zone }).format(now);
+    format = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: zone });
   } catch {
-    parts = new Intl.DateTimeFormat('en-CA', options).format(now);
+    format = new Intl.DateTimeFormat('en-GB', options);
   }
-  return dayOf(parse(parts + 'T00:00'));
+  const p = Object.fromEntries(format.formatToParts(now).map((x) => [x.type, x.value]));
+  return parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`);
+}
+export const today = (zone, now) => dayOf(clockNow(zone, now));
+
+/**
+ * The day to open on: the first one from today that somebody has marked. With
+ * nothing marked, today, or next month if this one is nearly over.
+ */
+export function opening(marks, today) {
+  const ahead = marks.filter((m) => m.e > today * DAY).map((m) => Math.max(dayOf(m.s), today));
+  if (ahead.length) return Math.min(...ahead);
+  const next = monthStart(today, 1);
+  return next - today < 7 ? next : today;
 }
 
 /** The Monday of this day's week. Day 0 was a Thursday. */
@@ -123,6 +136,44 @@ export function groups(marks, day) {
   return [...by.values()].sort((a, b) =>
     whole(a) - whole(b) || a.s - b.s || a.e - b.e
     || STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status));
+}
+
+/**
+ * Up to [limit] days that suit most people, best first, with the best time in each:
+ * the most free, then the fewest busy, the most maybes, the longest and the soonest.
+ * One person being free isn't a match, so it takes two who are free or maybe.
+ */
+export function best(marks, now, limit = 3) {
+  const last = marks.reduce((d, m) => Math.max(d, dayOf(m.e - 1)), -1);
+  const order = (a, b) => b.free - a.free || a.busy - b.busy || b.maybe - a.maybe
+    || (b.e - b.s) - (a.e - a.s) || a.d - b.d || a.s - b.s;
+  const out = [];
+  for (let d = dayOf(now); d <= last; d++) {
+    const times = segments(marks, d).filter((p) => d * DAY + p.e > now).map((p) => {
+      const of = (status) => p.parts.find((x) => x.status === status)?.count ?? 0;
+      return { d, s: p.s, e: p.e, free: of('free'), maybe: of('maybe'), busy: of('busy'), parts: p.parts };
+    }).filter((p) => p.free && p.free + p.maybe > 1);
+    if (times.length) out.push(times.sort(order)[0]);
+  }
+  return out.sort(order).slice(0, limit);
+}
+
+/** What the server will make of a change, to show before it answers. */
+export function apply(marks, list, status) {
+  let out = marks;
+  for (const r of list) {
+    let s = parse(r.s), e = parse(r.e);
+    out = out.flatMap((m) => {
+      if (!m.mine || m.e <= s || m.s >= e) return [m];
+      return [{ ...m, e: s }, { ...m, s: e }].filter((x) => x.e > x.s);
+    });
+    if (!status) continue;
+    const beside = (m) => m.mine && m.status === status && (m.e === r0 || m.s === e0);
+    const r0 = s, e0 = e;
+    for (const m of out.filter(beside)) { s = Math.min(s, m.s); e = Math.max(e, m.e); }
+    out = [...out.filter((m) => !beside(m)), { s, e, status, mine: true }];
+  }
+  return out;
 }
 
 export const NAMES = { free: 'Free', maybe: 'Maybe', busy: 'Busy' };
