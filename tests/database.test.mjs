@@ -152,6 +152,32 @@ test('only the maker can name a calendar, and everyone sees it', async () => {
   assert.equal((await s.rpc('shared_calendar_rename', { p_token: t, p_key: ann, p_name: 'A' }, 'authenticated')).status, 400);
 });
 
+test('joining makes two people one, with the marks and the calendar', async () => {
+  const t = await make(ann), carl = 'c'.repeat(48);
+  await put(t, ann, 'free', [day(3), day(6)]);
+  await put(t, bob, 'busy', [day(4), day(5)], [day(6), day(7)]);
+  await put(t, bob, 'free', [day(7), day(8)]);
+  await put(t, carl, 'maybe', [day(4), day(5)]);
+  // A mark from last week moves too, though it could not be made now.
+  s.sql(`insert into shared_calendar.marks select id, shared_calendar.person(id, '${ann}'), '2020-01-01', '2020-01-02', 'busy'
+    from shared_calendar.calendars where token_hash = sha256('${t}')`);
+  const before = (await ok('open', { p_token: t, p_key: bob })).revision;
+  const state = await ok('join', { p_token: t, p_key: bob, p_other: ann });
+  assert.ok(state.revision > before && state.maker);
+  assert.deepEqual(list(state).filter((m) => m[3]), [['2020-01-01T00:00', '2020-01-02T00:00', 'busy', true],
+    [day(3), day(6), 'free', true], [day(6), day(7), 'busy', true], [day(7), day(8), 'free', true]]);
+  assert.deepEqual(list(state).filter((m) => !m[3]), [[day(4), day(5), 'maybe', false]]);
+  const was = await ok('open', { p_token: t, p_key: ann });
+  assert.ok(!was.maker && was.marks.every((m) => !m.mine));
+  // With itself, or with nobody, nothing changes.
+  for (const p_other of [bob, 'd'.repeat(48)]) assert.deepEqual(list(await ok('join', { p_token: t, p_key: bob, p_other })), list(state));
+  await fails('join', { p_token: t, p_key: bob, p_other: 'short' }, /bad_key/);
+  assert.equal(await ok('join', { p_token: 'x'.repeat(24), p_key: bob, p_other: ann }), null);
+  assert.equal((await s.rpc('shared_calendar_join', { p_token: t, p_key: bob, p_other: ann }, 'authenticated')).status, 400);
+  assert.equal((await s.rpc('shared_calendar_join', { p_token: t, p_key: bob, p_other: ann }, 'anon')).status, 200);
+  assert.throws(() => s.sql("set role anon; select shared_calendar.put(null, null, null, null, null)"), /permission denied/);
+});
+
 test('a calendar can fill up, and says so', async () => {
   const t = await make();
   s.sql(`insert into shared_calendar.marks select (select id from shared_calendar.calendars order by created_at desc limit 1),

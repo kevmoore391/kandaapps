@@ -49,7 +49,7 @@ Edit `big-night-in/` directly. The app opens `support.html`, `privacy.html` and
 A working page, not an app's page: `calendar/app.js` (the page) and `calendar/logic.js`
 (dates and marks). The marks are in the sidekick-trainer Supabase project, in a schema of
 their own that only the functions in `supabase/migrations/kanda_0003_shared_calendar.sql`
-and `kanda_0004_calendar_names.sql` can reach. The secret in a link is after the `#`, so keep outside scripts off the page. The
+and the later `kanda_*_calendar_*.sql` can reach. The secret in a link is after the `#`, so keep outside scripts off the page. The
 policy says exactly what is stored, so change it with any change to that.
 
 `node --test tests/*.test.mjs` runs the tests, against a throwaway local Postgres. It needs
