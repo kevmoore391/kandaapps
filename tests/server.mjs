@@ -31,7 +31,7 @@ export async function serve() {
   sql(`create role anon; create role authenticated; create role service_role;
        create schema extensions; create extension pgcrypto schema extensions;
        alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
-  for (const f of ['kanda_0003_shared_calendar', 'kanda_0004_calendar_names']) {
+  for (const f of ['kanda_0003_shared_calendar', 'kanda_0004_calendar_names', 'kanda_0005_calendar_private_links']) {
     sql(readFileSync(join(root, `supabase/migrations/${f}.sql`), 'utf8'));
   }
 

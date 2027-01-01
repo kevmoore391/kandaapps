@@ -18,23 +18,51 @@ function el(tag, cls, text) {
   return e;
 }
 
-// ---- This browser's key, which says which marks are its own ----
+// ---- This browser's key in each calendar, which says which marks are its own ----
 
+const KEY = /^[0-9a-f]{48}$/;
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(24)),
+  (b) => b.toString(16).padStart(2, '0')).join('');
+let key = null;
 let remembers = true;
-const key = (() => {
-  const make = () => Array.from(crypto.getRandomValues(new Uint8Array(24)),
-    (b) => b.toString(16).padStart(2, '0')).join('');
+function stored(name) {
   try {
-    const kept = localStorage.getItem('shared-calendar-key');
-    if (kept && /^[0-9a-f]{48}$/.test(kept)) return kept;
-    const made = make();
-    localStorage.setItem('shared-calendar-key', made);
-    return made;
+    const kept = localStorage.getItem(name);
+    return KEY.test(kept) ? kept : null;
+  } catch {
+    return null;
+  }
+}
+// Kept under a hash, so the calendars themselves aren't listed in the browser's storage.
+async function slotFor(secret) {
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)));
+  return 'shared-calendar-key:' + Array.from(hash.slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function remember(secret, value) {
+  key = value;
+  const slot = await slotFor(secret);
+  try {
+    localStorage.setItem(slot, value);
+    remembers = localStorage.getItem(slot) === value;
   } catch {
     remembers = false;
-    return make();
   }
-})();
+}
+const has = (state) => state.maker || state.marks.some((m) => m.mine);
+
+/** Opens a calendar as whoever this browser is there, or as someone new. */
+async function enter(secret) {
+  const kept = stored(await slotFor(secret));
+  // Until January 2027 a browser had one key for every calendar.
+  const old = kept ? null : stored('shared-calendar-key');
+  let mine = kept ?? old ?? newKey();
+  let state = await call('open', { p_token: secret, p_key: mine });
+  if (state && old && !has(state)) {
+    mine = newKey();
+    state = await call('open', { p_token: secret, p_key: mine });
+  }
+  return { mine, state };
+}
 
 async function call(name, body) {
   const stop = new AbortController();
@@ -108,27 +136,35 @@ async function start() {
   leave();
   if (!hash) return screen('intro');
   try {
-    let secret = hash;
+    const link = /^(private\.)?([A-Za-z0-9_-]{24})(?:\.([0-9a-f]{48}))?$/.exec(hash);
+    let secret = link?.[2];
     if (hash === 'new') {
       message('Making your calendar', '');
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Dublin';
-      secret = await call('create', { p_zone: zone });
+      const maker = newKey();
+      secret = await call('create', { p_zone: zone, p_key: maker });
+      await remember(secret, maker);
       if (mine !== load) return;
       // Replaces #new, so going back or reloading doesn't make another.
       history.replaceState(null, '', '#' + secret);
     } else {
-      if (!/^[A-Za-z0-9_-]{24}$/.test(hash)) return gone();
+      if (!link || !link[1] !== !link[3]) return gone();
+      // Off the address bar at once, where it could be copied and sent as the ordinary link.
+      if (link[3]) history.replaceState(null, '', '#' + secret);
       message('Opening the calendar', '');
     }
-    const state = await call('open', { p_token: secret });
+    const { mine: me, state } = await enter(secret);
     if (mine !== load) return;
     if (!state) return gone();
+    await remember(secret, me);
+    if (mine !== load) return;
     token = secret;
     take(state);
     today = L.today(cal.zone);
     day = L.opening(cal.marks, today);
     screen('calendar');
     render();
+    if (link?.[3]) become(link[3]);
   } catch (e) {
     if (mine !== load) return;
     if (e.message === 'too_many_calendars') {
@@ -136,6 +172,30 @@ async function start() {
     } else {
       message("The calendar couldn't be reached", 'Check your connection, then try again.', { retry: true });
     }
+  }
+}
+
+/** Carries on as the person in a private link, if whoever opened it says that is them. */
+async function become(theirs) {
+  if (theirs === key) return toast('Your marks are already in this browser');
+  const mine = load, secret = token, here = has(cal);
+  if (!await ask('Is this your private link?',
+    'It lets this browser change the marks made with it. If somebody sent it to you, choose No: you can still see the calendar and add your own marks.'
+    + (here ? ' You already have marks here, or made this calendar here. Choosing Yes puts both together, and where they differ, the marks from this browser stay.' : ''),
+    "Yes, it's mine", 'No')) return;
+  if (mine !== load) return;
+  try {
+    const state = await call(here ? 'join' : 'open', { p_token: secret, p_key: theirs, ...(here && { p_other: key }) });
+    if (mine !== load) return;
+    if (!state) { leave(); return gone(); }
+    await remember(secret, theirs);
+    if (mine !== load) return;
+    take(state);
+    day = L.opening(cal.marks, today);
+    render();
+    toast(has(cal) ? 'Your marks are in this browser now' : 'There are no marks with that link yet');
+  } catch {
+    if (mine === load) toast("That didn't work. Check your connection and open your private link again.");
   }
 }
 
@@ -177,6 +237,7 @@ function render() {
   const place = cal.zone.split('/').pop().replaceAll('_', ' ');
   $('zone').textContent = `Anyone with the link can see this calendar and add to it. Times are in the ${place} time zone${same ? '' : ', which may not be yours'}.`;
   $('forgetful').hidden = remembers;
+  $('yours').hidden = !has(cal);
   $('clear-mine').disabled = !cal.marks.some((m) => m.mine);
   $('clear-mine').hidden = $('clear-mine').disabled;
   $('delete').hidden = !cal.maker;
@@ -544,11 +605,12 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 4000);
 }
-function ask(title, text, yes) {
+function ask(title, text, yes, no = 'Cancel') {
   const box = $('ask');
   box.querySelector('h2').textContent = title;
   box.querySelector('p').textContent = text;
   box.querySelector('[value=yes]').textContent = yes;
+  box.querySelector('[value=""]').textContent = no;
   box.returnValue = '';
   box.showModal();
   return new Promise((ok) => { box.onclose = () => ok(box.returnValue === 'yes'); });
@@ -564,17 +626,27 @@ for (const b of document.querySelectorAll('[data-view]')) {
 // A phone's own share sheet has Copy in it, beside the apps people send links with.
 const shares = touch() && !!navigator.share;
 if (shares) $('copy').textContent = 'Share link';
-$('copy').onclick = async () => {
+$('copy').onclick = () => send(cal.name ?? 'Shared calendar', location.href, 'Link copied', 'Copy the link from the address bar');
+async function send(title, url, done, failed) {
   if (shares) {
     // Closing the share sheet isn't a failure.
-    try { return await navigator.share({ title: cal.name ?? 'Shared calendar', url: location.href }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { return await navigator.share({ title, url }); } catch (e) { if (e.name === 'AbortError') return; }
   }
   try {
-    await navigator.clipboard.writeText(location.href);
-    toast('Link copied');
+    await navigator.clipboard.writeText(url);
+    toast(done);
   } catch {
-    toast('Copy the link from the address bar');
+    toast(failed);
   }
+}
+$('private').onclick = async () => {
+  const link = `${location.href.split('#')[0]}#private.${token}.${key}`;
+  const yes = $('ask').querySelector('[value=yes]');
+  // In the tap itself: Safari may refuse to share or copy any later.
+  yes.onclick = () => send('My private calendar link', link, 'Private link copied. Keep it to yourself.', "The link couldn't be copied");
+  await ask('Your private link', 'Open it on your other phone or computer to change your marks there. Keep it somewhere only you can see, such as your notes, in case this browser forgets. Anyone who has it can change your marks'
+    + (cal.maker ? ', and rename or delete this calendar.' : '.'), shares ? 'Share it with yourself' : 'Copy private link');
+  yes.onclick = null;
 };
 $('rename').onclick = () => {
   $('new-name').value = cal.name ?? '';

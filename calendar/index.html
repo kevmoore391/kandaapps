@@ -77,11 +77,16 @@
     <p class="small">The most people free, then the fewest busy. It only counts what people have marked.</p>
   </section>
   <p class="small" id="zone"></p>
-  <p class="small" id="forgetful" hidden>This browser isn't keeping data, so you won't be able to change your marks after you close this page.</p>
-  <div class="own">
-    <button type="button" class="link" id="clear-mine">Remove all my marks</button>
-    <button type="button" class="link" id="delete" hidden>Delete this calendar</button>
-  </div>
+  <section id="yours" aria-labelledby="yours-title" hidden>
+    <h2 class="label" id="yours-title">Yours</h2>
+    <p class="small">What you do here belongs to this browser, and some browsers forget after a week without a visit. Your private link brings it back, here or on another device.</p>
+    <p class="small" id="forgetful" hidden>This browser isn't keeping data, so save your private link before you close this page.</p>
+    <div class="own">
+      <button type="button" class="btn btn-ghost" id="private">Get my private link</button>
+      <button type="button" class="link" id="clear-mine">Remove all my marks</button>
+      <button type="button" class="link" id="delete" hidden>Delete this calendar</button>
+    </div>
+  </section>
 </div>
 </main>
 
